@@ -1,9 +1,9 @@
 # Windows installation
 
 Get the Windows x64 MSI, standalone ZIP or MCP ZIP from
-[Releases](https://github.com/richardgvin/dbfox/releases). The first release is
-unsigned. Windows may show an unknown-publisher or SmartScreen warning; do
-not disable system protections to make an unverified file run.
+[Releases](https://github.com/richardgvin/dbfox/releases). Windows packages are
+currently unsigned. Windows may show an unknown-publisher or SmartScreen
+warning; do not disable system protections to make an unverified file run.
 
 Compare the full SHA-256 digest shown next to the file in the release's
 Assets list with the digest calculated locally:
