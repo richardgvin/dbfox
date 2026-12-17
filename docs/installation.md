@@ -22,10 +22,10 @@ It installs for all users and requires administrator permission. Launch dbfox
 from its shortcut. The Windows WebView2 runtime is required; the installer
 includes its bootstrapper, which can require internet access.
 
-The initial supported upgrade baseline is dbfox 0.1.9. A newer MSI preserves
-the existing upgrade family and checks the old installation directory.
-Always [back up data and its key](https://github.com/richardgvin/dbfox/blob/main/docs/upgrade.md)
-before upgrading. Closing or uninstalling the app is not a data backup.
+For the 0.2.3 candidate the MSI upgrade baseline is 0.2.2. Use the existing
+installation directory and [back up the entire data directory and key](https://github.com/richardgvin/dbfox/blob/main/docs/upgrade.md)
+before upgrading. Close every application sharing those files. Uninstalling
+the app is not a backup. Do not point older software at migrated data.
 
 ## Standalone ZIP
 
@@ -36,19 +36,20 @@ Extract the entire archive to a writable directory, keeping `web/` next to
 .\dbfox-server.exe
 ```
 
-Open `http://127.0.0.1:7788`. Keep that process running while using the web UI.
-The ZIP also includes the `dbfox-cli.exe` CLI. Run `./dbfox-cli.exe --help` for its
-commands. This mode does not require installing the desktop application.
+For the 0.2.3 candidate, open the login link printed by the server (default
+address `http://127.0.0.1:7788`). Do not share that link or token. Keep the
+server running while using the web UI. Run `.\dbfox-cli.exe --help` for the
+included CLI. Neither program requires the desktop application.
 
-Saved connection metadata lives in `%LOCALAPPDATA%\dbfox`, including
-`dbfox.db` and `secret.key`. `DBFOX_DATA_DIR` overrides that directory for the
-server, desktop and MCP process. Keep database files and the matching key
-together; losing the key makes saved credentials unreadable.
+The default data directory is `%LOCALAPPDATA%\dbfox`. `DBFOX_DATA_DIR`
+overrides it for the server, desktop and MCP process. Preserve the directory
+and access to the original user's key. A separate backup of `dbfox.db` alone
+cannot recover credentials.
 
 For Oracle or Db2, install the vendor's compatible client/ODBC driver
 separately. See [driver requirements](https://github.com/richardgvin/dbfox/blob/main/docs/docker.md#external-drivers).
 
 ## MCP
 
-MCP is a separate download. Installing the MSI does not configure an AI
-client. Follow the [MCP instructions](https://github.com/richardgvin/dbfox/blob/main/docs/mcp.md).
+The 0.2.3 desktop candidate includes an optional `dbfox mcp` command. The
+standalone MCP server is a separate download. Neither configures an AI client. Follow the [MCP instructions](https://github.com/richardgvin/dbfox/blob/main/docs/mcp.md).

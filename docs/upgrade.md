@@ -1,9 +1,35 @@
 # Backup, upgrade and recovery
 
-Back up the entire data directory, including `dbfox.db`, its SQLite sidecar
-files if present, and the matching `secret.key`. Saved credentials cannot be
-recovered from the database alone. Back up external SQLite/DuckDB files
-separately. Store backups outside the directory or volume being upgraded.
+Stop all processes sharing the data directory. Back it up in full, including
+`dbfox.db`, its SQLite sidecars, key files (including any `secret.key`) and
+provider metadata. Back up external SQLite/DuckDB files separately. Keep
+backups outside the directory or volume being upgraded. If you supplied
+`DBFOX_MASTER_KEY`, preserve that exact value separately and securely.
+The database alone is not enough to recover saved credentials.
+
+## 0.2.2 to 0.2.3 candidate
+
+Upgrade the desktop, server, CLI and MCP programs sharing a directory together.
+When no explicit master key is configured, the new version can migrate a
+legacy `secret.key` to protected storage without changing the credential
+ciphertext. Windows uses the current user's DPAPI and `secret.key.dpapi`.
+A directory copy alone does not transfer access to another Windows user.
+A headless container without Secret Service can retain a local `secret.key`.
+
+If migration is interrupted, preserve both the original backup and the
+interrupted directory. Retry the new version under the same user with the
+same key and directory so it can finish cleanup. If it reports conflicting
+keys or a locked provider, restore access to the original key. Do not
+delete `key-provider.json` or generate a replacement key. To roll back to
+0.2.2, use the old software with a separate copy of the pre-upgrade backup
+and its original key, not the migrated directory.
+
+If a profile reports `credential_corrupted`, check for a changed
+`DBFOX_MASTER_KEY` first. Restore the original key and restart before
+overwriting credentials. A blank password edit preserves the saved value.
+If a credential still cannot be read, re-enter it. For a MongoDB URI or
+remote DuckLake catalog, replace the entire URI or catalog string; a password
+alone cannot repair it. Test with a permitted read before resuming work.
 
 ## Windows
 
@@ -25,10 +51,12 @@ backup_dir="$PWD/dbfox-backup-$(date +%Y%m%d-%H%M%S)"
 mkdir "$backup_dir"
 docker compose cp server:/data/. "$backup_dir/"
 test -s "$backup_dir/dbfox.db"
+# For the default file-backed container only:
 test -s "$backup_dir/secret.key"
 ```
 
-Keep this backup and the old Compose files together. Secure them as database
+If you supplied an external master key, verify its separate backup instead of
+the final file check. Keep this backup and the old Compose files together. Secure them as database
 credentials. Download the new release's Compose ZIP, preserve the original
 project/volume and port settings, then run:
 

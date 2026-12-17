@@ -13,16 +13,27 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-The website is `http://127.0.0.1:8080`; the API is on loopback port 7788.
-`DBFOX_WEB_PORT` changes the host website port. `DBFOX_SERVER_PORT` changes
-the server's internal and loopback host port together. nginx forwards `/api`
-to `server` on that port. The template contains only `image:`, never `build:`.
+For the 0.2.3 candidate, use `docker compose logs server` privately and open the
+latest login link. Do not post logs containing this link. The default website
+is `http://127.0.0.1:8080`; the API is on loopback port 7788.
+`DBFOX_WEB_PORT` changes the website port and login URL. `DBFOX_SERVER_PORT`
+changes the server's internal and loopback host port together. nginx forwards
+`/api` to `server` on that port.
+
+The template publishes both ports on **127.0.0.1 only**. Keep these bindings.
+`DBFOX_CONTAINER_LOOPBACK=1` declares this restriction because the API listens
+on a container network interface. It does not disable authentication. Without
+a configured `DBFOX_AUTH_TOKEN`, the server generates a new random token on
+each start. Clients calling the API directly must send `X-Dbfox-Token` except
+for `GET /api/health`. The server also checks the loopback Host and, if sent,
+a matching Origin. Keep the token out of shared Compose files and reports.
 
 ## Storage
 
 Keep project name `dbfox` and volume key `dbfox-data`. Their default Docker
 volume name is `dbfox_dbfox-data`, mounted at `/data` in `server`.
-The application stores `dbfox.db` and `secret.key` there.
+The application stores `dbfox.db` and local key files there. Preserve the entire
+volume and keep any externally supplied master key secure and available.
 
 Before migrating a source-built deployment, inspect its actual mount:
 

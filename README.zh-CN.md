@@ -12,11 +12,8 @@ dbfox 完全运行在你的本机，无需云账号。一次接入 15 种数据�
 
 ## 核心能力
 
-- **15 种数据库，边界清晰**：支持 12 种 SQL 数据库（PostgreSQL、MySQL、MariaDB、SQL Server、
-  Oracle、Snowflake、Amazon Redshift、ClickHouse、SQLite、DuckDB、DuckLake、Db2）的目录浏览、
-  表结构与数据行编辑、已保存查询及分页 SQL 执行；提供 MongoDB、Redis 与 Elasticsearch 原生工作台
-  （Elasticsearch 支持只读 SQL、搜索及索引/文档管理）。各引擎支持范围详见官网
-  [能力矩阵](https://richardgvin.github.io/dbfox-site/#databases)。
+- **15 种数据库**：统一浏览目录，在支持的引擎上执行 SQL，或使用 MongoDB、Redis 与 Elasticsearch
+  原生工作台。编辑、迁移及助手访问能力因引擎而异。
 - **安全查询与可审阅变更**：单条查询按页流式读取，翻页与导出 CSV 不重复执行 SQL；草稿阶段提供
   离线语法诊断；结构变更、表复制及 `DELETE`、无 `WHERE` 的 `UPDATE` 等高风险写入均先预览 SQL
   并经服务端强制确认。
@@ -26,6 +23,37 @@ dbfox 完全运行在你的本机，无需云账号。一次接入 15 种数据�
   由你明确决策后再执行，完成后逐表校验目标行数。
 - **15 个只读 MCP 工具**：AI 助手可复用本机已保存的连接进行只读探索、查询与迁移规划，支持按连接
   控制 AI 访问权限；数据库凭据留在本地，不暴露任何写入或迁移执行接口。
+
+### 0.2.3 候选版：数据库支持范围
+
+工作台、MCP 查询和数据迁移的范围不同。MCP 查询指 `query`、`count_rows` 和
+`preview_table` 三个只读工具，不代表所有目录工具。迁移须满足源库与目标库组合要求并通过预检。
+历史实测只说明当时的覆盖范围，不等于 0.2.3 已全量复测。
+
+| 引擎 | 工作台与使用条件 | MCP 查询 | 数据迁移 |
+| --- | --- | --- | --- |
+| PostgreSQL、MySQL、MariaDB、SQL Server、DuckDB | 目录与 SQL | 支持 | 视组合而定 |
+| SQLite | 本地文件的目录与 SQL | 支持 | 不支持 |
+| ClickHouse | 目录与 SQL | 不支持 | 视组合而定 |
+| Oracle、IBM Db2 | 目录与 SQL；分别需要另装 Oracle Instant Client、64 位 IBM ODBC 驱动 | 不支持 | 不支持 |
+| DuckLake | 目录浏览与查询，仅实测本地目录和文件 | 支持 | 不支持 |
+| Amazon Redshift | 仅在本地模拟 PostgreSQL 协议，未验收真实云集群 | 未经云端验证 | 未经云端验证 |
+| Snowflake | SQL API 仅使用 fakesnow 模拟，未验收真实云账号 | 不支持 | 不支持 |
+| MongoDB、Redis、Elasticsearch | 原生工作台；Elasticsearch 的 SQL 与搜索只读 | 不支持 | 不支持 |
+
+- 只读 ER 图展示单个 Schema 内已声明的外键，不推断关联、不修改结构。支持 PostgreSQL、MySQL、
+  MariaDB、SQL Server、SQLite、DuckDB、Oracle 和 Db2。
+- 仅 PostgreSQL 和 MySQL 支持单跳 SSH 隧道。请核对跳板机 SHA-256 主机指纹；SSH 不替代数据库 TLS。
+- 对已保存且获 MCP 授权的 DuckLake 连接，助手可以浏览目录，每次只可执行一条通过校验的只读查询。
+  不可执行工作台脚本或写操作；DuckLake 也不能作为迁移源或目标。
+
+独立运行包内含 `dbfox-cli`。`format`、`validate`、`transpile` 和 `analyze` 离线运行，
+不执行 SQL；血缘分析仅支持单条 PostgreSQL SELECT。PostgreSQL 的 `export --all --schema <名称>`
+只导出当前角色可见的 DDL，不导出数据；上限为 256 个对象、4 MiB 输出。结果按目录顺序排列，不是恢复脚本。
+
+**连接隐私。** 本地连接 API 需要会话令牌。`GET /api/connections` 不返回 `password` 或 `uri`；
+`has_password`、`has_uri`、`has_uri_credentials` 和 `credential_corrupted` 表示凭据保存或读取状态，
+不代表登录成功。主机名、用户名和数据库名仍可能敏感，请勿公开登录链接或未经脱敏的诊断信息。
 
 <details>
 <summary>更多截图：表 DDL 视图、SQL 差异对比与迁移预检计划</summary>
@@ -49,7 +77,8 @@ dbfox 完全运行在你的本机，无需云账号。一次接入 15 种数据�
 - 暂不提供 macOS、Linux 桌面版和 ARM64 安装包。
 
 当前 Windows 程序**未签名**，系统可能提示未知发布者或 SmartScreen 警告。请用发行版 Assets
-列表中对应文件的摘要核对 SHA-256，并遵守所在组织的安装策略。安装 MSI 不会安装或配置独立 MCP 包。
+列表中对应文件的摘要核对 SHA-256，并遵守所在组织的安装策略。0.2.3 桌面候选版内置
+`dbfox mcp`，默认关闭，不会安装独立 MCP 包或替你配置 AI 客户端。
 
 使用 Docker 时，下载并解压对应版本的 Compose ZIP：
 
@@ -59,8 +88,9 @@ docker compose pull
 docker compose up -d --wait
 ```
 
-访问 `http://127.0.0.1:8080`。仓库中的模板需要填写发行版的版本和 digest，下载包已自动填入。
-升级前必须备份数据目录及 `secret.key`。
+使用 0.2.3 候选版时，请从 `docker compose logs server` 打开最新登录链接（默认站点
+`http://127.0.0.1:8080`），不要分享该链接。发行包已固定镜像版本和摘要。
+升级前请完整备份数据目录，并保留原密钥及其访问权限。
 
 ## 使用文档
 

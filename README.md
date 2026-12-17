@@ -13,14 +13,9 @@ column lineage, and review read-only migration preflights before writing data.
 
 ## Highlights
 
-- **15 databases, clear capability boundaries**: Catalog browsing, reviewed
-  schema and row editing, saved queries, and paged SQL execution across 12 SQL
-  engines (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, Snowflake, Amazon
-  Redshift, ClickHouse, SQLite, DuckDB, DuckLake, and Db2), plus native
-  workbenches for MongoDB, Redis, and Elasticsearch (read-only SQL, searches,
-  and index/document management). See the
-  [capability matrix](https://richardgvin.github.io/dbfox-site/en/#databases) on
-  the website for per-engine coverage.
+- **15 database engines**: Browse a shared catalog, run SQL where supported
+  and use dedicated workbenches for MongoDB, Redis and Elasticsearch.
+  Editing, migration and assistant access vary by engine.
 - **Safer queries and schema edits**: Stream single queries page by page without
   re-running SQL, catch draft syntax issues inline, and review generated SQL
   with server-enforced confirmation before schema changes, table copies, or
@@ -34,6 +29,45 @@ column lineage, and review read-only migration preflights before writing data.
 - **15 read-only MCP tools**: Connect AI assistants to saved local connections
   with per-connection agent access controls; credentials stay local and no write
   or migration-execution tools are exposed.
+
+### 0.2.3 candidate: database support
+
+The table separates workbench access from MCP queries and data migration.
+“Query” covers the read-only MCP tools `query`, `count_rows` and `preview_table`,
+not every catalog tool. Migration requires a supported source/target pair and a
+successful preflight. Earlier engine tests are not a full 0.2.3 test run.
+
+| Engine | Workbench and requirements | MCP query | Migration |
+| --- | --- | --- | --- |
+| PostgreSQL, MySQL, MariaDB, SQL Server, DuckDB | Catalog and SQL | Yes | By pair |
+| SQLite | Catalog and SQL on a local file | Yes | No |
+| ClickHouse | Catalog and SQL | No | By pair |
+| Oracle, IBM Db2 | Catalog and SQL. Install Oracle Instant Client or the 64-bit IBM ODBC driver separately. | No | No |
+| DuckLake | Browse and query a catalog. Only local catalog and file tests. | Yes | No |
+| Amazon Redshift | SQL via a local PostgreSQL protocol test harness, not a live cloud cluster | Not cloud-verified | Not cloud-verified |
+| Snowflake | SQL API tested with fakesnow only, not a live account | No | No |
+| MongoDB, Redis, Elasticsearch | Native workbenches. Elasticsearch SQL and search are read-only. | No | No |
+
+- The read-only ER diagram shows declared foreign keys, not inferred joins, in
+  one schema on PostgreSQL, MySQL, MariaDB, SQL Server, SQLite, DuckDB, Oracle
+  and Db2. It does not edit the schema.
+- Only PostgreSQL and MySQL support a single SSH jump host. Verify its SHA-256
+  host fingerprint. SSH does not replace database TLS.
+- For a saved DuckLake connection allowed by MCP policy, the assistant can
+  browse the catalog and submit one validated read-only query at a time. It
+  cannot run workbench scripts, write data or migrate to or from DuckLake.
+
+The standalone ZIP includes `dbfox-cli`. Its `format`, `validate`, `transpile`
+and `analyze` commands run offline without executing SQL. Analysis covers a
+single PostgreSQL SELECT. PostgreSQL `export --all --schema <name>` reads DDL
+visible to the current role, not data. The limit is 256 objects or 4 MiB of
+output. Catalog order is not a restore plan.
+
+**Connection privacy.** The local API requires a session token for connection
+requests. `GET /api/connections` omits `password` and `uri`; `has_password`,
+`has_uri`, `has_uri_credentials` and `credential_corrupted` report stored state,
+not successful authentication. Hosts, usernames and database names can still
+be sensitive. Keep login links and diagnostics private.
 
 <details>
 <summary>More screenshots: Table DDL, SQL conversion diff, and migration preflight</summary>
@@ -61,8 +95,8 @@ Download the latest version from
 Windows packages are currently **unsigned**. Windows may show an
 unknown-publisher or SmartScreen warning. Verify the file's SHA-256 against the
 digest in the release's Assets list and follow your organization's installation
-policy. Installing the MSI does not install or configure the separate MCP
-package.
+policy. The 0.2.3 desktop candidate bundles `dbfox mcp`, off by default.
+It does not install the standalone MCP ZIP or configure an AI client.
 
 For Docker, download and extract the release's Compose ZIP:
 
@@ -72,9 +106,10 @@ docker compose pull
 docker compose up -d --wait
 ```
 
-Open `http://127.0.0.1:8080`. The template in this repository requires the
-version and digests from a release; the downloadable ZIP supplies them. Back up
-your data directory and `secret.key` before upgrading.
+For the 0.2.3 candidate, open the latest login link from `docker compose logs server`
+(default site: `http://127.0.0.1:8080`). Do not share that link. The release
+ZIP supplies the image versions and digests. Before upgrading, back up the
+entire data directory and preserve access to the matching key.
 
 ## User documentation
 
