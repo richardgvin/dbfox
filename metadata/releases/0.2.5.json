@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "version": "0.2.5",
+  "channel": "stable",
+  "release_url": "https://github.com/richardgvin/dbfox/releases/tag/v0.2.5",
+  "windows_signing": "unsigned",
+  "assets": [
+    {
+      "platform": "windows",
+      "arch": "x86_64",
+      "kind": "msi",
+      "name": "dbfox-0.2.5-windows-x86_64.msi",
+      "url": "https://github.com/richardgvin/dbfox/releases/download/v0.2.5/dbfox-0.2.5-windows-x86_64.msi",
+      "size": 53190864,
+      "sha256": "80a09bff75151c7817209fd8289c10728e45527218b56cfe947689a6ba06dc19"
+    },
+    {
+      "platform": "windows",
+      "arch": "x86_64",
+      "kind": "standalone",
+      "name": "dbfox-0.2.5-windows-x86_64-standalone.zip",
+      "url": "https://github.com/richardgvin/dbfox/releases/download/v0.2.5/dbfox-0.2.5-windows-x86_64-standalone.zip",
+      "size": 48499139,
+      "sha256": "9510223568af70e080a5ff246c015ee4ad5ad27ba163ae1ad853590ac3483d2b"
+    },
+    {
+      "platform": "windows",
+      "arch": "x86_64",
+      "kind": "mcp",
+      "name": "dbfox-0.2.5-windows-x86_64-mcp.zip",
+      "url": "https://github.com/richardgvin/dbfox/releases/download/v0.2.5/dbfox-0.2.5-windows-x86_64-mcp.zip",
+      "size": 47350884,
+      "sha256": "c3123470a5fae055b8c5f711e65e9a11270c92cc9b2a6c85844a3c3ef81f9ca5"
+    },
+    {
+      "platform": "linux",
+      "arch": "amd64",
+      "kind": "compose",
+      "name": "dbfox-0.2.5-compose.zip",
+      "url": "https://github.com/richardgvin/dbfox/releases/download/v0.2.5/dbfox-0.2.5-compose.zip",
+      "size": 71674,
+      "sha256": "0ac8dcaf8f63d57cfe396556fef362cb9196235e68aeb456acede2b297719c28"
+    }
+  ],
+  "images": {
+    "server": {
+      "reference": "ghcr.io/richardgvin/dbfox-server:0.2.5",
+      "digest": "sha256:bdfaee1aa2b37779a3f7be3a233f4cd921006035d0ca553c5600e6a59af84a8a",
+      "platform": "linux/amd64"
+    },
+    "web": {
+      "reference": "ghcr.io/richardgvin/dbfox-web:0.2.5",
+      "digest": "sha256:b7179baef05dae7c07b7bb85190da9c58d4449cee0f969c17e5a85c2d98ce61d",
+      "platform": "linux/amd64"
+    }
+  }
+}
