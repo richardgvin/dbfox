@@ -2,7 +2,7 @@
 
 ## Desktop or standalone
 
-In the 0.2.3 desktop candidate, open **Tools → Connect an AI assistant (MCP)**
+Open **Settings → MCP** in the desktop app,
 or search for MCP with **Ctrl+K**. Desktop MCP starts off. Enable it, grant
 read access to individual saved connections and copy the configuration for
 your host. The host starts the bundled `dbfox mcp` command over stdio. You
@@ -53,7 +53,7 @@ boundary: use a least-privilege database account.
 
 ## Read-only boundaries
 
-The 0.2.3 candidate's `query`, `preview_table` and `count_rows` tools reject
+The read-only `query`, `preview_table` and `count_rows` tools reject
 Snowflake, ClickHouse, Oracle, Db2, MongoDB, Redis and Elasticsearch.
 Catalog access does not imply SQL query access. For authorized, saved
 DuckLake connections, MCP supports catalog browsing and one validated

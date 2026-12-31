@@ -7,7 +7,14 @@ backups outside the directory or volume being upgraded. If you supplied
 `DBFOX_MASTER_KEY`, preserve that exact value separately and securely.
 The database alone is not enough to recover saved credentials.
 
-## 0.2.2 to 0.2.3 candidate
+## v0.2.8 to v0.2.9
+
+Close every DBFox process sharing the directory, save a complete copy of the
+data and matching key, and upgrade the desktop, server, CLI and MCP together.
+Use the v0.2.8 installer and pre-upgrade backup if rollback is necessary.
+Never run an older schema-v4 client against a migrated schema-v5 directory.
+
+## Earlier protected-key migration (v0.2.2 to v0.2.3)
 
 Upgrade the desktop, server, CLI and MCP programs sharing a directory together.
 When no explicit master key is configured, the new version can migrate a

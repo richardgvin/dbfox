@@ -18,11 +18,11 @@ ZIP/tar.gz contains this documentation repository, not the application.
 ## MSI
 
 Run the MSI, select the installation directory and complete the installation.
-It installs for all users and requires administrator permission. Launch dbfox
+It installs for all users and requires administrator permission. Launch DBFox
 from its shortcut. The Windows WebView2 runtime is required; the installer
 includes its bootstrapper, which can require internet access.
 
-For the 0.2.3 candidate the MSI upgrade baseline is 0.2.2. Use the existing
+For v0.2.9, the MSI upgrade baseline is v0.2.8. Use the existing
 installation directory and [back up the entire data directory and key](https://github.com/richardgvin/dbfox/blob/main/docs/upgrade.md)
 before upgrading. Close every application sharing those files. Uninstalling
 the app is not a backup. Do not point older software at migrated data.
@@ -36,7 +36,7 @@ Extract the entire archive to a writable directory, keeping `web/` next to
 .\dbfox-server.exe
 ```
 
-For the 0.2.3 candidate, open the login link printed by the server (default
+Open the login link printed by the server (default
 address `http://127.0.0.1:7788`). Do not share that link or token. Keep the
 server running while using the web UI. Run `.\dbfox-cli.exe --help` for the
 included CLI. Neither program requires the desktop application.
@@ -51,5 +51,5 @@ separately. See [driver requirements](https://github.com/richardgvin/dbfox/blob/
 
 ## MCP
 
-The 0.2.3 desktop candidate includes an optional `dbfox mcp` command. The
+The desktop MSI includes an optional `dbfox mcp` command. The
 standalone MCP server is a separate download. Neither configures an AI client. Follow the [MCP instructions](https://github.com/richardgvin/dbfox/blob/main/docs/mcp.md).

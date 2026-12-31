@@ -20,7 +20,7 @@ column lineage, and review read-only migration preflights before writing data.
   re-running SQL, catch draft syntax issues inline, and review generated SQL
   with server-enforced confirmation before schema changes, table copies, or
   destructive statements.
-- **Offline SQL conversion & lineage**: Translate SQL across 10 dialects using a
+- **Offline SQL conversion & lineage**: Translate SQL across 12 dialects using a
   local Rust parser with side-by-side diffs and column-level lineage through
   CTEs, subqueries, JOINs, and UNIONs.
 - **Reviewed migrations**: Run a read-only preflight that grades every column
@@ -30,29 +30,44 @@ column lineage, and review read-only migration preflights before writing data.
   with per-connection agent access controls; credentials stay local and no write
   or migration-execution tools are exposed.
 
-### 0.2.3 candidate: database support
+### 0.2.9 workbench
+
+- Windows desktop integrates the title bar and native window controls, while the
+  Web interface remains free of native buttons. Switch the sidebar between
+  objects and saved queries.
+- Table grids provide optional column types, scoped value inspection, safer
+  filters, grouped table actions and metadata-aware INSERT templates.
+- MongoDB collection previews compose filters, native read-only aggregation,
+  sort/projection and pagination. Collation, Hint, allowDiskUse and JSON stage
+  editing are supported; write and streaming stages remain blocked.
+
+### Database support
 
 The table separates workbench access from MCP queries and data migration.
 “Query” covers the read-only MCP tools `query`, `count_rows` and `preview_table`,
 not every catalog tool. Migration requires a supported source/target pair and a
-successful preflight. Earlier engine tests are not a full 0.2.3 test run.
+successful preflight. The 57 live-tested directed SQL pairs are historical
+evidence, not a full rerun of all 15 engines for every release.
 
 | Engine | Workbench and requirements | MCP query | Migration |
 | --- | --- | --- | --- |
-| PostgreSQL, MySQL, MariaDB, SQL Server, DuckDB | Catalog and SQL | Yes | By pair |
-| SQLite | Catalog and SQL on a local file | Yes | No |
-| ClickHouse | Catalog and SQL | No | By pair |
-| Oracle, IBM Db2 | Catalog and SQL. Install Oracle Instant Client or the 64-bit IBM ODBC driver separately. | No | No |
+| PostgreSQL, MySQL, MariaDB, SQL Server, DuckDB | Catalog and SQL | Yes | Live-tested by pair |
+| SQLite | Catalog and SQL on a local file | Yes | Live-tested by pair |
+| ClickHouse | Catalog and SQL | No | Live-tested by pair |
+| Oracle, IBM Db2 | Catalog and SQL. Install Oracle Instant Client or the 64-bit IBM ODBC driver separately. | No | Both directions with PostgreSQL and MySQL only |
 | DuckLake | Browse and query a catalog. Only local catalog and file tests. | Yes | No |
 | Amazon Redshift | SQL via a local PostgreSQL protocol test harness, not a live cloud cluster | Not cloud-verified | Not cloud-verified |
 | Snowflake | SQL API tested with fakesnow only, not a live account | No | No |
-| MongoDB, Redis, Elasticsearch | Native workbenches. Elasticsearch SQL and search are read-only. | No | No |
+| MongoDB, Redis, Elasticsearch | Native workbenches. Elasticsearch SQL and search are read-only. | No | No standard SQL migration |
 
 - The read-only ER diagram shows declared foreign keys, not inferred joins, in
   one schema on PostgreSQL, MySQL, MariaDB, SQL Server, SQLite, DuckDB, Oracle
   and Db2. It does not edit the schema.
-- Only PostgreSQL and MySQL support a single SSH jump host. Verify its SHA-256
-  host fingerprint. SSH does not replace database TLS.
+- PostgreSQL and MySQL support single-hop SSH or ordered ProxyJump chains with
+  password, private key, or SSH agent authentication per hop. Verify each
+  SHA-256 host fingerprint. SSH does not replace database TLS.
+- Since v0.2.8, PostgreSQL, MySQL and SQLite single tables can migrate to one
+  MongoDB collection after preflight. No reverse or multi-table migration.
 - For a saved DuckLake connection allowed by MCP policy, the assistant can
   browse the catalog and submit one validated read-only query at a time. It
   cannot run workbench scripts, write data or migrate to or from DuckLake.
@@ -64,7 +79,7 @@ visible to the current role, not data. The limit is 256 objects or 4 MiB of
 output. Catalog order is not a restore plan.
 
 **Connection privacy.** The local API requires a session token for connection
-requests. `GET /api/connections` omits `password` and `uri`; `has_password`,
+requests. `GET /api/connections` omits `password`, `uri`, raw TLS configuration and SSH tunnel details; `has_password`,
 `has_uri`, `has_uri_credentials` and `credential_corrupted` report stored state,
 not successful authentication. Hosts, usernames and database names can still
 be sensitive. Keep login links and diagnostics private.
@@ -95,7 +110,7 @@ Download the latest version from
 Windows packages are currently **unsigned**. Windows may show an
 unknown-publisher or SmartScreen warning. Verify the file's SHA-256 against the
 digest in the release's Assets list and follow your organization's installation
-policy. The 0.2.3 desktop candidate bundles `dbfox mcp`, off by default.
+policy. The desktop MSI bundles `dbfox mcp`, off by default.
 It does not install the standalone MCP ZIP or configure an AI client.
 
 For Docker, download and extract the release's Compose ZIP:
@@ -106,7 +121,7 @@ docker compose pull
 docker compose up -d --wait
 ```
 
-For the 0.2.3 candidate, open the latest login link from `docker compose logs server`
+Open the latest login link from `docker compose logs server`
 (default site: `http://127.0.0.1:8080`). Do not share that link. The release
 ZIP supplies the image versions and digests. Before upgrading, back up the
 entire data directory and preserve access to the matching key.

@@ -2,8 +2,7 @@
 
 Download the Compose ZIP from the desired
 [release](https://github.com/richardgvin/dbfox/releases). It fixes both images
-to the same product version and their SHA-256 digests. Only Linux amd64 is
-published initially. The repository's `compose/` directory is the template,
+to the same product version and their SHA-256 digests. Only Linux amd64 is published. The repository's `compose/` directory is the template,
 not a ready-to-run version selection.
 
 ```sh
@@ -13,7 +12,7 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-For the 0.2.3 candidate, use `docker compose logs server` privately and open the
+Use `docker compose logs server` privately and open the
 latest login link. Do not post logs containing this link. The default website
 is `http://127.0.0.1:8080`; the API is on loopback port 7788.
 `DBFOX_WEB_PORT` changes the website port and login URL. `DBFOX_SERVER_PORT`
